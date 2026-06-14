@@ -189,7 +189,7 @@ def predict_proba(
         for i in range(0, len(X), batch_size):
             X_batch = X[i:i+batch_size].to(device)
             y_pred = model(X_batch, padding_mask=padding_mask)
-            probs = torch.sigmoid(y_pred).squeeze().cpu().numpy()
+            probs = torch.sigmoid(y_pred).squeeze(-1).cpu().numpy()  # squeeze only last dim — safe for N=1
             all_probs.extend(probs.flatten())
 
     return np.array(all_probs)

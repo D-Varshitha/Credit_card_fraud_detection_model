@@ -82,6 +82,18 @@ def _batch_predict_ml(rows: List[dict]) -> List[BatchRowResult]:
         )
 
     records = []
+    has_features = _has_full_features(rows)
+    if not has_features:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Batch ML inference requires the full 28 PCA feature columns (V1-V28 + Amount). "
+                "The uploaded CSV is missing these columns. "
+                "Please upload a creditcard.csv-format file with all feature columns. "
+                "For quick-scan with only Amount, use /api/scan instead."
+            )
+        )
+
     for row in rows:
         rec = {"Time": 0, "Class": 0}
         for col in _FEATURE_COLS:
