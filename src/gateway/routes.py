@@ -305,12 +305,37 @@ def get_global_weights(client_id: str = Depends(get_current_client)):
         raw_weights = ckpt.get("weights", ckpt.get("parameters", []))
         logger.info("[%s] Serving global weights from FINAL_global_model.pt.", client_id)
     else:
-        # Round 1 and no checkpoint yet — serve zero-initialized weights
-        raw_weights = [np.zeros(shape, dtype=np.float32) for shape in EXPECTED_SHAPES]
+        # Round 1: no checkpoint exists — serve properly randomized weights from a new model
         logger.info(
-            "[%s] Round 1: no checkpoint exists — serving zero-initialized weights.",
+            "[%s] Round 1: no checkpoint exists — generating randomized initial weights.",
             client_id,
         )
+        import yaml
+        from src.models import create_model
+        try:
+            with open("configs/model_config.yaml") as f:
+                model_config = yaml.safe_load(f)
+            input_dim = EXPECTED_SHAPES[0][1] if len(EXPECTED_SHAPES) > 0 else 64
+            temp_model = create_model(input_dim=input_dim, config=model_config)
+            raw_weights = [p.cpu().numpy() for p in temp_model.get_parameters()]
+            logger.info("[%s] Successfully generated randomized initial weights.", client_id)
+        except Exception as e:
+            logger.critical(
+                "[%s] CRITICAL: Failed to generate initial randomized weights: %s. "
+                "The configs/model_config.yaml file may be missing or corrupt. "
+                "Aborting to prevent training on zero-weights.",
+                client_id, e,
+            )
+            import datetime as _dt
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail={
+                    "error": True,
+                    "code": "INITIALIZATION_FAILED",
+                    "message": "Gateway initialization failed. Please wait while the administrator restores configuration files.",
+                    "timestamp": _dt.datetime.utcnow().isoformat() + "Z",
+                },
+            )
 
     encrypted = encrypt_weights(raw_weights)
     return GlobalWeightsResponse(
@@ -374,7 +399,32 @@ def get_global_model_binary(client_id: str = Depends(get_current_client)):
         ckpt = torch.load(str(FINAL_MODEL_PATH), map_location="cpu", weights_only=False)
         raw_weights = ckpt.get("weights", ckpt.get("parameters", []))
     else:
-        raw_weights = [np.zeros(shape, dtype=np.float32) for shape in EXPECTED_SHAPES]
+        logger.info("[%s] Generating on-demand binary from randomized initial weights.", client_id)
+        import yaml
+        from src.models import create_model
+        try:
+            with open("configs/model_config.yaml") as f:
+                model_config = yaml.safe_load(f)
+            input_dim = EXPECTED_SHAPES[0][1] if len(EXPECTED_SHAPES) > 0 else 64
+            temp_model = create_model(input_dim=input_dim, config=model_config)
+            raw_weights = [p.cpu().numpy() for p in temp_model.get_parameters()]
+        except Exception as e:
+            logger.critical(
+                "[%s] CRITICAL: Failed to generate on-demand global model binary: %s. "
+                "The configs/model_config.yaml file may be missing or corrupt. "
+                "Aborting to prevent serving zero-weights.",
+                client_id, e,
+            )
+            import datetime as _dt
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail={
+                    "error": True,
+                    "code": "INITIALIZATION_FAILED",
+                    "message": "Gateway initialization failed. Please wait while the administrator restores configuration files.",
+                    "timestamp": _dt.datetime.utcnow().isoformat() + "Z",
+                },
+            )
 
     enc_str = encrypt_weights(raw_weights)
     GLOBAL_MODEL_DIR.mkdir(parents=True, exist_ok=True)

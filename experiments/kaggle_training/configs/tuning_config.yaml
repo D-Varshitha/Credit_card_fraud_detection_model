@@ -1,0 +1,65 @@
+# ============================================================
+# LiteFraudNet — Optuna Hyperparameter Tuning Configuration
+# ============================================================
+# Controls the search space and Optuna study settings.
+# ============================================================
+
+optuna:
+  n_trials: 50
+  direction: "maximize"      # maximize PR-AUC
+  metric: "val_pr_auc"
+  sampler: "TPESampler"      # Bayesian (Tree-structured Parzen Estimator)
+  pruner: "MedianPruner"     # prune unpromising trials early
+  study_name: "litefraudnet_tuning"
+  storage: null              # set to "sqlite:///tuning.db" to persist across runs
+
+# FL-specific tuning (used by experiments/hparam_tuning/tune_fl.py)
+fl:
+  num_rounds: 3              # rounds per trial (keep low for speed)
+  client_ids: ["client_a", "client_b", "client_c"]
+
+search_space:
+  learning_rate:
+    type: "float"
+    low: 1.0e-4
+    high: 1.0e-2
+    log: true
+
+  weight_decay:
+    type: "float"
+    low: 1.0e-5
+    high: 1.0e-2
+    log: true
+
+  batch_size:
+    type: "categorical"
+    choices: [32, 64, 128, 256]
+
+  dropout:
+    type: "float"
+    low: 0.0
+    high: 0.5
+    step: 0.05
+
+  hidden_dim:
+    type: "categorical"
+    choices: [32, 64, 128]
+
+  embedding_dim:
+    type: "categorical"
+    choices: [16, 32, 64]
+
+  local_epochs:
+    type: "int"
+    low: 1
+    high: 15
+
+  proximal_mu:
+    type: "float"
+    low: 1.0e-4
+    high: 1.0
+    log: true
+
+outputs:
+  results_file: "experiments/kaggle_training/outputs/optuna_results.json"
+  best_params_file: "experiments/kaggle_training/outputs/best_hparams.json"

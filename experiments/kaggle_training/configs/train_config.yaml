@@ -1,0 +1,47 @@
+# ============================================================
+# LiteFraudNet — Standalone Training Configuration
+# ============================================================
+# Controls all training hyperparameters.
+# Do NOT edit the production FL configs.
+# ============================================================
+
+dataset:
+  # Path to training CSV (relative to project root or absolute)
+  train_csv: "data/kaggle_creditcard/train.csv"
+  # Optional separate validation CSV; if absent, val_split is used
+  val_csv: ""
+  val_split: 0.2          # fraction of train used for validation
+  target_column: "Class"  # label column name
+  random_seed: 42
+
+preprocessing:
+  scaler_type: "robust"   # "robust" | "standard"
+  vector_size: 64         # fixed output dimension (matches LiteFraudNet input_dim)
+  # Numeric feature columns (leave empty [] to auto-detect all numeric cols)
+  numeric_cols: []
+  # Categorical feature columns
+  categorical_cols: []
+
+model:
+  hidden_dim: 64
+  embedding_dim: 32
+  dropout: 0.20
+  input_dim: 64           # must match preprocessing.vector_size
+
+training:
+  epochs: 30
+  batch_size: 256
+  learning_rate: 0.001
+  weight_decay: 1.0e-4
+  early_stopping_patience: 5   # monitored metric: PR-AUC
+  grad_clip_norm: 1.0
+  mixed_precision: true        # AMP — set false if GPU not available
+
+checkpoints:
+  dir: "experiments/kaggle_training/checkpoints"
+  save_best: true
+  save_last: true
+
+outputs:
+  dir: "experiments/kaggle_training/outputs"
+  metrics_file: "training_metrics.json"
