@@ -39,10 +39,8 @@ logger = logging.getLogger(__name__)
 # Suppress redundant default dict dumps at the end of the Flower simulation
 logging.getLogger("flwr").setLevel(logging.WARNING)
 
-# ---------------------------------------------------------------------------
+  
 # Client factory
-# ---------------------------------------------------------------------------
-
 def build_client_fn(
     client_ids: list,
     data_dir: str,
@@ -120,10 +118,8 @@ def build_client_fn(
     return client_fn, input_dim
 
 
-# ---------------------------------------------------------------------------
+  
 # Entry point
-# ---------------------------------------------------------------------------
-
 def main():
     logger.info("=" * 60)
     logger.info("FLOWER FEDERATED LEARNING — FedProx + LiteFraudNet")
@@ -162,7 +158,6 @@ def main():
         "mu":         fedprox_mu,   # default; overridden by configure_fit each round
         "optimizer":  "adamw",
     }
-
     logger.info("Rounds=%d | Clients=%d | mu=%.4f", num_rounds, num_clients, fedprox_mu)
 
     # Pre-load data and get client factory

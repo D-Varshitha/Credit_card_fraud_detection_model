@@ -54,7 +54,6 @@ class FederatedClient(fl.client.NumPyClient):
         privacy_config: Dict[str, Any] = None,
         padding_mask: Optional[torch.Tensor] = None
     ):
-        from typing import Optional
 
         self.client_id = client_id
         self.X_train = X_train

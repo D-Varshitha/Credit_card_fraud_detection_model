@@ -160,7 +160,7 @@ def evaluate_model(
     all_probs = np.array(all_probs)
     all_labels = np.array(all_labels)
 
-    y_pred_binary = (all_probs >= 0.5).astype(int)
+    y_pred_binary = (all_probs >= 0.7).astype(int)
 
     metrics = {
         "roc_auc": float(roc_auc_score(all_labels, all_probs)) if len(np.unique(all_labels)) > 1 else 0.5,
@@ -225,7 +225,7 @@ def train_one_round(
 
     model = model.to(device)
 
-    batch_size = train_config.get("batch_size", 256)
+    batch_size = train_config.get("batch_size", 64)
     epochs = train_config.get("epochs", 3)
     lr = train_config.get("lr", 0.001)
     mu = train_config.get("mu", 0.0)

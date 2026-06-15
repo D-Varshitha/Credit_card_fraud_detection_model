@@ -46,9 +46,8 @@ class FedProxStrategy(FedAvg):
         self.metrics_history: List[Dict[str, Any]] = []
         logger.info("FedProxStrategy  mu=%.4f  checkpoints=%s", mu, self.artifacts_dir)
 
-    # ------------------------------------------------------------------
+      
     # Inject mu + round number into every client's fit config
-    # ------------------------------------------------------------------
     def configure_fit(
         self,
         server_round: int,
@@ -63,9 +62,9 @@ class FedProxStrategy(FedAvg):
         )
         return [(c, fit_ins) for c in clients]
 
-    # ------------------------------------------------------------------
+      
     # Weighted average of client parameters
-    # ------------------------------------------------------------------
+      
     def aggregate_fit(
         self,
         server_round: int,
@@ -93,10 +92,8 @@ class FedProxStrategy(FedAvg):
             "round": server_round,
             "total_examples": float(total_examples),
         }
-
-    # ------------------------------------------------------------------
+ 
     # Weighted evaluation metrics + checkpoint save
-    # ------------------------------------------------------------------
     def aggregate_evaluate(
         self,
         server_round: int,
@@ -132,9 +129,7 @@ class FedProxStrategy(FedAvg):
         )
         return 1.0 - wm.get("pr_auc", 0.0), wm
 
-    # ------------------------------------------------------------------
     # Helpers
-    # ------------------------------------------------------------------
     def _save_checkpoint(
         self,
         round_num: int,
