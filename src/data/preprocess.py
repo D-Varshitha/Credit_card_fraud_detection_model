@@ -42,21 +42,15 @@ from sklearn.decomposition import PCA
 
 logger = logging.getLogger(__name__)
 
-# ---------------------------------------------------------------------------
 # Mapping Schema Validator (Phase 2 — Contract Enforcement)
-# ---------------------------------------------------------------------------
-
 _REQUIRED_MAPPING_KEYS = {"features", "target"}
 _REQUIRED_FEATURE_KEYS = {"numeric", "categorical"}
 
 
 def validate_mapping(mapping: Dict[str, Any]) -> None:
-    """
-    Validate the structure of a mapping.json dictionary.
+    # Validate the structure of a mapping.json dictionary.
+    # Raises:ValueError: if any required key is missing or has the wrong type.
 
-    Raises:
-        ValueError: if any required key is missing or has the wrong type.
-    """
     missing_top = _REQUIRED_MAPPING_KEYS - set(mapping.keys())
     if missing_top:
         raise ValueError(
@@ -89,10 +83,8 @@ def validate_mapping(mapping: Dict[str, Any]) -> None:
         )
 
 
-# ---------------------------------------------------------------------------
+ 
 # ClientPreprocessor
-# ---------------------------------------------------------------------------
-
 class ClientPreprocessor:
     """
     Domain-agnostic Dynamic Vectorizer for federated learning clients.
@@ -140,7 +132,7 @@ class ClientPreprocessor:
         with open(mapping_file, "r") as f:
             self.mapping: Dict[str, Any] = json.load(f)
 
-        validate_mapping(self.mapping)  # ← Bug #1 fix: fail-fast validation
+        validate_mapping(self.mapping)  
 
         self.numeric_cols: List[str]     = self.mapping["features"]["numeric"]
         self.categorical_cols: List[str] = self.mapping["features"]["categorical"]
@@ -148,14 +140,6 @@ class ClientPreprocessor:
         # Preserve optional metadata for Phase 5 explainability
         self.domain_metadata: Dict[str, Any] = self.mapping.get("metadata", {})
 
-        # ------------------------------------------------------------------
-        # Phase 3: Build the universal ColumnTransformer
-        # Bug #2 fix: ColumnTransformer crashes when passed NO transformers
-        # (e.g. both lists are empty).  We guard with a runtime check here.
-        # Bug #3 fix: RobustScaler/StandardScaler now each get their own
-        # instance — sharing a single scaler object between the two branches
-        # would silently fit it twice and corrupt its internal state.
-        # ------------------------------------------------------------------
         if not self.numeric_cols and not self.categorical_cols:
             raise ValueError(
                 "mapping.json has no numeric or categorical features defined. "

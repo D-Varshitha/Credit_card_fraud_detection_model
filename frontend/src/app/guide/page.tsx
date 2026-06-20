@@ -75,6 +75,13 @@ const pages = [
     desc: "Technical overview: see the AI model's training progress, knowledge graph size, pipeline stage health, and system connectivity.",
     color: "text-cyan-400",
   },
+  {
+    icon: Network,
+    title: "Federated Learning",
+    path: "/federated-learning",
+    desc: "Collaborative training console. Track active training rounds, view local validation metrics, and monitor weight alignment logs.",
+    color: "text-cyan-400",
+  },
 ]
 
 export default function GuidePage() {
@@ -89,16 +96,28 @@ export default function GuidePage() {
       </div>
 
       {/* What is TraceAI */}
-      <div className="glass-panel p-5">
-        <h2 className="text-base font-semibold text-[#f1f5f9] mb-2">
-          What is TraceAI?
-        </h2>
-        <p className="text-sm text-[#94a3b8] leading-relaxed">
-          TraceAI is an intelligent fraud detection platform that analyzes
-          financial transactions across multiple stages. It combines AI models,
-          relationship mapping, explainable reasoning, and automated decision-making
-          to help you identify and block fraudulent activity — fast.
-        </p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="glass-panel p-5">
+          <h2 className="text-base font-semibold text-[#f1f5f9] mb-2 font-display">
+            What is TraceAI?
+          </h2>
+          <p className="text-xs text-[#94a3b8] leading-relaxed">
+            TraceAI is an intelligent fraud detection platform that analyzes
+            financial transactions across multiple stages. It combines AI models,
+            relationship mapping, explainable reasoning, and automated decision-making
+            to help you identify and block fraudulent activity — fast.
+          </p>
+        </div>
+
+        <div className="glass-panel p-5 border-cyan-500/20">
+          <h2 className="text-base font-semibold text-[#f1f5f9] mb-2 font-display flex items-center gap-1.5">
+            <Network size={16} className="text-cyan-400" />
+            Federated Learning & Security
+          </h2>
+          <p className="text-xs text-[#94a3b8] leading-relaxed">
+            TraceAI operates a decentralized model training network. Bank clients collaboratively train the core <strong className="text-cyan-400">LiteFraudNet</strong> model without sharing raw customer data. The platform implements <strong>Rényi Differential Privacy (RDP)</strong>, <strong>AES-128 weight encryption</strong>, and <strong>HMAC signatures</strong> to guarantee complete data privacy and security.
+          </p>
+        </div>
       </div>
 
       {/* How it works — 4 steps */}
